@@ -1,0 +1,30 @@
+{
+  "chennai": [
+    {
+      "zoneId": "guindy",
+      "name": "Guindy Police Station",
+      "phone": "+917977963474",
+      "coverageArea": { "lat": 13.0067, "lng": 80.2206, "radiusKm": 3 }
+    },
+    {
+      "zoneId": "adyar",
+      "name": "Adyar Police Station",
+      "phone": "+917977963474",
+      "coverageArea": { "lat": 13.0012, "lng": 80.2565, "radiusKm": 3 }
+    },
+    {
+      "zoneId": "anna_nagar",
+      "name": "Anna Nagar Police Station",
+      "phone": "+917977963474",
+      "coverageArea": { "lat": 13.0850, "lng": 80.2101, "radiusKm": 3 }
+    }
+  ],
+  "mumbai": [
+    {
+      "zoneId": "bandra",
+      "name": "Bandra Police Station",
+      "phone": "+917977963474",
+      "coverageArea": { "lat": 19.0544, "lng": 72.8402, "radiusKm": 3 }
+    }
+  ]
+}

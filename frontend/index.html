@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SafeRoute — Women's Safety Navigation</title>
+  <meta name="description" content="SafeRoute automatically keeps you safe on every journey. Part of OneJourney." />
+  <meta name="theme-color" content="#1E1B4B" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    body { background: var(--brand); display: flex; align-items: center; justify-content: center; min-height: 100dvh; }
+    .splash {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; color: white; text-align: center; animation: fadeIn 0.6s ease;
+    }
+    .splash-icon { font-size: 80px; filter: drop-shadow(0 8px 24px rgba(0,0,0,0.3)); }
+    .splash-title { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+    .splash-sub { font-size: 15px; opacity: 0.7; }
+    .splash-loader {
+      width: 40px; height: 4px; background: rgba(255,255,255,0.2);
+      border-radius: 2px; overflow: hidden; margin-top: 8px;
+    }
+    .splash-loader-bar {
+      height: 100%; background: white; border-radius: 2px;
+      animation: load 1.2s ease forwards;
+    }
+    @keyframes load { from { width: 0; } to { width: 100%; } }
+    @keyframes fadeIn { from { opacity:0; transform: scale(0.95); } to { opacity:1; transform: scale(1); } }
+  </style>
+</head>
+<body>
+  <div class="splash">
+    <span class="splash-icon">🛡️</span>
+    <div class="splash-title">SafeRoute</div>
+    <div class="splash-sub">by OneJourney</div>
+    <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script>
+    // After 1.4s, redirect to onboarding or home
+    setTimeout(() => {
+      const user = Storage.get('user');
+      if (user && user.name) {
+        window.location.href = '/home.html';
+      } else {
+        window.location.href = '/onboarding.html';
+      }
+    }, 1400);
+  </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SafeRoute — Setup</title>
+  <meta name="theme-color" content="#1E1B4B" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Step 1: Name -->
+  <div id="step-name" class="fade-in">
+    <div class="onboarding-hero">
+      <span class="onboarding-icon">🛡️</span>
+      <div class="onboarding-title">SafeRoute</div>
+      <div class="onboarding-desc">Your passive safety net for every journey. Set up once, stay protected always.</div>
+    </div>
+    <div class="page-content">
+      <div>
+        <div class="section-title">What's your name?</div>
+        <div class="section-subtitle">Used to identify you to your contacts</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="input-name">Your name</label>
+        <input class="form-input" id="input-name" type="text" placeholder="e.g. Priya Rajan" autocomplete="name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="input-phone">Your phone number</label>
+        <input class="form-input" id="input-phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" />
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-name-next">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Contacts -->
+  <div id="step-contacts" class="hidden">
+    <div class="app-header">
+      <div class="header-brand">
+        <div class="header-logo">🛡️</div>
+        <div>
+          <div class="header-title">Trusted Contacts</div>
+          <div class="header-subtitle">Add 1–5 people who'll track you</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div>
+        <div class="section-title">Add trusted contacts</div>
+        <div class="section-subtitle">They'll receive your live location when you start a journey. SOS contacts (max 3) also get emergency alerts.</div>
+      </div>
+
+      <!-- Add contact form -->
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label" for="c-name">Contact name</label>
+          <input class="form-input" id="c-name" type="text" placeholder="e.g. Amma" />
+        </div>
+        <div class="form-group" style="margin-top:10px">
+          <label class="form-label" for="c-phone">Phone number</label>
+          <input class="form-input" id="c-phone" type="tel" placeholder="+91 98765 43210" />
+        </div>
+        <div class="toggle-wrap" style="margin-top:12px" id="sos-toggle-wrap">
+          <label class="toggle">
+            <input type="checkbox" id="c-sos" />
+            <div class="toggle-slider"></div>
+          </label>
+          <div>
+            <div style="font-size:14px;font-weight:600">SOS Contact</div>
+            <div class="text-secondary text-small">Gets emergency alert if you don't check in</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-full" id="btn-add-contact" style="margin-top:14px">+ Add Contact</button>
+      </div>
+
+      <!-- Contacts list -->
+      <div id="contacts-list" style="display:flex;flex-direction:column;gap:8px"></div>
+
+      <div class="text-secondary text-small text-center" id="contacts-hint">Add at least 1 contact to continue</div>
+
+      <button class="btn btn-primary btn-full hidden" id="btn-done">Let's go 🚀</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="/js/config.js"></script>
+<script src="/js/onboarding.js"></script>
+</body>
+</html>

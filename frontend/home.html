@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SafeRoute — Home</title>
+  <meta name="theme-color" content="#1E1B4B" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .home-greeting {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.3;
+    }
+    .home-greeting span { color: var(--brand); }
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .quick-card {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-light) 100%);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      color: white;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .quick-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: var(--transition);
+    }
+    .quick-card:hover::after { background: rgba(255,255,255,0.07); }
+    .quick-card-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+    .quick-card-title { font-size: 14px; font-weight: 700; }
+    .quick-card-sub { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+    .quick-card.cab { background: linear-gradient(135deg, #065f46, #047857); }
+    .search-section { display: flex; flex-direction: column; gap: 10px; }
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .search-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+    .search-field + .search-field {
+      border-top: 1px dashed var(--border);
+    }
+    .search-field-icon { font-size: 16px; flex-shrink: 0; width: 22px; text-align: center; }
+    .search-field-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: transparent;
+      padding: 4px 0;
+    }
+    .search-field-input::placeholder { color: var(--text-muted); }
+    .search-field-input.has-value { font-weight: 500; }
+    .gps-btn {
+      background: var(--brand-glow);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+    .gps-btn:hover { background: var(--brand); color: white; }
+    .swap-btn {
+      align-self: center;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      position: absolute;
+      right: 16px;
+      transition: var(--transition);
+    }
+    .swap-btn:hover { background: var(--brand); color: white; border-color: var(--brand); }
+    .search-card-wrap { position: relative; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="app-header">
+    <div class="header-brand">
+      <div class="header-logo">🛡️</div>
+      <div>
+        <div class="header-title">SafeRoute</div>
+        <div class="header-subtitle">OneJourney</div>
+      </div>
+    </div>
+    <div class="shield-badge">
+      <div class="shield-dot"></div>
+      <span>Active</span>
+    </div>
+  </div>
+
+  <div class="page-content fade-in">
+
+    <!-- Greeting -->
+    <div>
+      <div class="home-greeting">Good <span id="time-greeting"></span>,<br><span id="user-name-display">there</span> 👋</div>
+      <div class="text-secondary text-small" style="margin-top:4px">Where are you headed today?</div>
+    </div>
+
+    <!-- Area safety strip -->
+    <div id="area-strip" class="safety-strip green">
+      <span>🏠</span>
+      <span id="area-text">Checking area safety...</span>
+    </div>
+
+    <!-- Search -->
+    <div class="search-section">
+      <div style="font-size:15px;font-weight:600">Plan your journey</div>
+      <div class="search-card-wrap">
+        <div class="search-card">
+
+          <!-- From field -->
+          <div class="search-field">
+            <span class="search-field-icon">🟣</span>
+            <input
+              class="search-field-input"
+              id="origin-input"
+              type="text"
+              placeholder="Starting from..."
+              autocomplete="off" autocorrect="off"
+            />
+            <button class="gps-btn" id="btn-use-gps" title="Use my current location">📡 GPS</button>
+          </div>
+
+          <!-- To field -->
+          <div class="search-field" style="position:relative">
+            <span class="search-field-icon">📍</span>
+            <input
+              class="search-field-input"
+              id="dest-input"
+              type="text"
+              placeholder="Where are you going?"
+              autocomplete="off" autocorrect="off"
+            />
+          </div>
+
+        </div>
+
+        <!-- Autocomplete dropdown (shared) -->
+        <div class="autocomplete-list hidden" id="autocomplete-list"></div>
+
+        <!-- Find routes button -->
+        <button class="btn btn-primary btn-full" id="btn-find-routes" style="margin-top:10px" disabled>
+          🔍 Find Safe Routes
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick destinations (tap to fill destination) -->
+    <div id="recents-section">
+      <div class="text-secondary text-small" style="margin-bottom:8px;font-weight:600">QUICK DESTINATIONS</div>
+      <div class="chips-row" id="recents-row">
+        <button class="chip dest-chip" data-name="Anna University, Guindy" data-lat="13.0113" data-lng="80.2339">
+          <span class="chip-icon">🎓</span> Anna University
+        </button>
+        <button class="chip dest-chip" data-name="Chennai Central Station" data-lat="13.0837" data-lng="80.2758">
+          <span class="chip-icon">🚉</span> Central Station
+        </button>
+        <button class="chip dest-chip" data-name="T. Nagar, Chennai" data-lat="13.0418" data-lng="80.2341">
+          <span class="chip-icon">🛍️</span> T. Nagar
+        </button>
+        <button class="chip dest-chip" data-name="Marina Beach, Chennai" data-lat="13.0499" data-lng="80.2824">
+          <span class="chip-icon">🏖️</span> Marina Beach
+        </button>
+      </div>
+      <div class="text-secondary text-small" style="margin-bottom:8px;margin-top:12px;font-weight:600">QUICK ORIGINS</div>
+      <div class="chips-row">
+        <button class="chip origin-chip" data-name="Adyar, Chennai" data-lat="13.0012" data-lng="80.2565">
+          <span class="chip-icon">🏠</span> Adyar
+        </button>
+        <button class="chip origin-chip" data-name="T. Nagar, Chennai" data-lat="13.0418" data-lng="80.2341">
+          <span class="chip-icon">🛍️</span> T. Nagar
+        </button>
+        <button class="chip origin-chip" data-name="Guindy, Chennai" data-lat="13.0067" data-lng="80.2206">
+          <span class="chip-icon">📌</span> Guindy
+        </button>
+        <button class="chip origin-chip" data-name="Anna Nagar, Chennai" data-lat="13.0850" data-lng="80.2101">
+          <span class="chip-icon">🏙️</span> Anna Nagar
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:10px">Quick actions</div>
+      <div class="quick-actions">
+        <div class="quick-card" id="btn-cab-mode">
+          <span class="quick-card-icon">🚖</span>
+          <div class="quick-card-title">Book Cab</div>
+          <div class="quick-card-sub">SafeRoute auto-activates</div>
+        </div>
+        <div class="quick-card" id="btn-settings">
+          <span class="quick-card-icon">👥</span>
+          <div class="quick-card-title">My Contacts</div>
+          <div class="quick-card-sub">Manage trusted contacts</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Cab mode confirm -->
+<div class="confirm-overlay" id="cab-overlay">
+  <div class="confirm-sheet">
+    <span class="confirm-icon">🚖</span>
+    <div class="confirm-title">Safe Cab Mode</div>
+    <div class="confirm-desc">SafeRoute will automatically activate for this ride. Your contacts will be notified with a live tracking link.</div>
+    <button class="btn btn-primary btn-full" id="btn-cab-confirm">Activate — Start Journey</button>
+    <button class="btn btn-secondary btn-full" style="margin-top:8px" id="btn-cab-cancel">Cancel</button>
+  </div>
+</div>
+
+<script src="/js/config.js"></script>
+<script src="/js/home.js"></script>
+</body>
+</html>

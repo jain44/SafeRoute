@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SafeRoute — Choose Route</title>
+  <meta name="theme-color" content="#1E1B4B" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    .app-shell { overflow: hidden; }
+    #map { height: 52vh; width: 100%; }
+    .routes-sheet { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .return-time-row { display: flex; align-items: center; gap: 10px; background: var(--surface-3); border-radius: var(--radius-md); padding: 12px 16px; }
+    .return-time-label { flex:1; font-size:14px; font-weight:600; }
+    .return-time-input { border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 6px 10px; font-family: inherit; font-size: 14px; font-weight: 600; outline: none; background: white; color: var(--text-primary); }
+    .return-time-input:focus { border-color: var(--brand); }
+    .cab-banner { display: flex; align-items: center; gap: 10px; background: #ecfdf5; border: 1px solid #86efac; border-radius: var(--radius-md); padding: 12px 14px; font-size: 13px; font-weight: 500; color: #065f46; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="app-header">
+    <button onclick="history.back()" style="background:none;border:none;color:white;font-size:20px;cursor:pointer;padding:4px">←</button>
+    <div style="flex:1;margin-left:8px">
+      <div class="header-title" id="dest-header">Select Route</div>
+      <div class="header-subtitle" id="dest-sub">Loading routes...</div>
+    </div>
+    <div class="shield-badge">
+      <div class="shield-dot"></div>
+      <span>SafeRoute</span>
+    </div>
+  </div>
+
+  <!-- Map -->
+  <div class="map-container" id="map-wrap">
+    <div id="map"></div>
+  </div>
+
+  <!-- Routes bottom sheet -->
+  <div class="routes-sheet" id="routes-sheet">
+    <div class="loading-wrap" id="loading">
+      <div class="spinner"></div>
+      <span>Calculating safe routes...</span>
+    </div>
+
+    <!-- Cab mode banner (hidden by default) -->
+    <div class="cab-banner hidden" id="cab-banner">
+      <span style="font-size:20px">🚖</span>
+      <div>
+        <div style="font-weight:700">Safe Cab Mode Active</div>
+        <div id="cab-details-text" class="text-secondary text-small"></div>
+      </div>
+    </div>
+
+    <!-- Route cards -->
+    <div id="route-cards" style="display:flex;flex-direction:column;gap:10px"></div>
+
+    <!-- Safe return time -->
+    <div class="return-time-row hidden" id="return-time-row">
+      <div>
+        <div class="return-time-label">⏰ Safe return time</div>
+        <div class="text-secondary text-small">SOS fires if you don't check in</div>
+      </div>
+      <input type="time" class="return-time-input" id="return-time-input" />
+    </div>
+
+    <!-- Start journey button -->
+    <button class="btn btn-primary btn-full hidden" id="btn-start" style="margin-top:4px">
+      🛡️ Start Journey
+    </button>
+  </div>
+
+</div>
+
+<script src="/js/config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/route-select.js"></script>
+</body>
+</html>

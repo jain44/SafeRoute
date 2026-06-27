@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SafeRoute — Live Tracking</title>
+  <meta name="description" content="Live tracking — SafeRoute by OneJourney" />
+  <meta name="theme-color" content="#1E1B4B" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { background: var(--surface-2); }
+    #map { height: 55vh; width: 100%; }
+    .track-header {
+      background: var(--brand);
+      color: white;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .track-header-top { display: flex; align-items: center; gap: 10px; }
+    .track-logo { font-size: 24px; }
+    .track-user { font-size: 18px; font-weight: 700; }
+    .track-updated { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+    .track-info-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .track-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .track-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .track-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+    .track-value { font-size: 15px; font-weight: 600; }
+    .sos-alert-card {
+      background: var(--danger-text);
+      color: white;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      animation: sos-blink 1.5s infinite;
+    }
+    .sos-alert-icon { font-size: 36px; margin-bottom: 8px; }
+    .sos-alert-title { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+    .sos-alert-sub { font-size: 14px; opacity: 0.88; margin-top: 4px; }
+    .arrived-card {
+      background: var(--safe-bg);
+      border: 1px solid var(--safe-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+    }
+    .arrived-icon { font-size: 40px; margin-bottom: 8px; }
+    .arrived-title { font-size: 20px; font-weight: 700; color: var(--safe-text); }
+    .arrived-sub { font-size: 14px; color: var(--safe-text); opacity: 0.8; margin-top: 4px; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .refresh-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 8px;
+    }
+    .error-card {
+      background: var(--caution-bg);
+      border: 1px solid var(--caution-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      color: var(--caution-text);
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Header -->
+  <div class="track-header" id="track-header">
+    <div class="track-header-top">
+      <span class="track-logo">🛡️</span>
+      <div>
+        <div class="track-user" id="track-user-name">Loading...</div>
+        <div style="font-size:12px;opacity:0.7">SafeRoute Live Tracking · OneJourney</div>
+      </div>
+    </div>
+    <div class="track-updated" id="track-updated">Fetching location...</div>
+  </div>
+
+  <!-- Map -->
+  <div class="map-container">
+    <div id="map"></div>
+  </div>
+
+  <!-- Info -->
+  <div class="page-content" id="track-content">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <span>Loading journey data...</span>
+    </div>
+  </div>
+
+</div>
+
+<script src="/js/config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/track.js"></script>
+</body>
+</html>

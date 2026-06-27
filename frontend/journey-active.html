@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SafeRoute — Journey Active</title>
+  <meta name="theme-color" content="#1E1B4B" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #e8eaf6;
+    }
+
+    /* ---- FULL SCREEN MAP ---- */
+    #map {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 1;
+    }
+
+    /* ---- TOP ETA PILL ---- */
+    .eta-pill {
+      position: fixed;
+      top: 14px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: rgba(30, 27, 75, 0.92);
+      backdrop-filter: blur(12px);
+      color: white;
+      border-radius: 40px;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+    }
+    .eta-pill-dest {
+      font-size: 14px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+    }
+    .eta-pill-sep { opacity: 0.4; font-size: 12px; }
+    .eta-pill-time { font-size: 13px; font-weight: 600; opacity: 0.85; }
+
+    /* ---- BOTTOM PANEL ---- */
+    .bottom-panel {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 20;
+      background: white;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
+      padding: 16px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* drag handle */
+    .drag-handle {
+      width: 36px; height: 4px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      margin: 0 auto 4px;
+    }
+
+    /* contacts strip */
+    .contacts-strip {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #166534;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* SOS row */
+    .sos-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sos-info { flex: 1; }
+    .sos-info-title { font-size: 15px; font-weight: 700; color: #1e1b4b; }
+    .sos-info-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+    .sos-btn {
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e1b4b, #4338ca);
+      border: 3px solid white;
+      box-shadow: 0 4px 16px rgba(30,27,75,0.4);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.1s;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .sos-btn span:first-child { font-size: 20px; }
+    .sos-btn-label { font-size: 9px; font-weight: 800; color: white; letter-spacing: 1px; }
+    .sos-btn:active { transform: scale(0.92); }
+
+    /* tracking link box */
+    .link-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .link-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .link-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .link-url {
+      flex: 1;
+      font-size: 11px;
+      color: #4338ca;
+      font-weight: 500;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+    .btn-copy {
+      background: #1e1b4b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .share-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-wa {
+      flex: 1;
+      background: #25D366;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-open {
+      flex: 1;
+      background: white;
+      color: #1e1b4b;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* checkin */
+    .checkin-link {
+      text-align: center;
+      font-size: 13px;
+      color: #4338ca;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+      display: block;
+    }
+    .hint-text {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    /* Overlays */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .overlay.show { display: flex; }
+    .overlay-sheet {
+      background: white;
+      border-radius: 24px 24px 0 0;
+      padding: 28px 24px 36px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet-icon { font-size: 48px; }
+    .sheet-title { font-size: 22px; font-weight: 800; color: #1e1b4b; }
+    .sheet-desc { font-size: 14px; color: #64748b; line-height: 1.5; }
+    .btn-danger {
+      background: #dc2626;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-ghost {
+      background: #f1f5f9;
+      color: #475569;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-primary {
+      background: #1e1b4b;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* toast */
+    .toast {
+      position: fixed;
+      bottom: 100px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e1b4b;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- Full screen map -->
+<div id="map"></div>
+
+<!-- Top ETA pill -->
+<div class="eta-pill">
+  <span class="eta-pill-dest" id="eta-dest">—</span>
+  <span class="eta-pill-sep">|</span>
+  <span class="eta-pill-time" id="eta-time">—</span>
+</div>
+
+<!-- Bottom panel -->
+<div class="bottom-panel" id="bottom-panel">
+  <div class="drag-handle"></div>
+
+  <!-- Contacts notified -->
+  <div class="contacts-strip">
+    <span>✓</span>
+    <span id="contacts-text">Notifying contacts...</span>
+  </div>
+
+  <!-- SOS row -->
+  <div class="sos-row">
+    <div class="sos-info">
+      <div class="sos-info-title" id="status-title">Journey Active</div>
+      <div class="sos-info-sub" id="status-sub">Tracking your location...</div>
+    </div>
+    <button class="sos-btn" id="sos-btn">
+      <span>🛡️</span>
+      <span class="sos-btn-label">SOS</span>
+    </button>
+  </div>
+
+  <!-- Live tracking link -->
+  <div class="link-box">
+    <div class="link-label">📡 LIVE TRACKING LINK</div>
+    <div class="link-row">
+      <div class="link-url" id="track-url-display">Loading...</div>
+      <button class="btn-copy" id="btn-copy-link" onclick="copyTrackLink()">Copy</button>
+    </div>
+    <div class="share-row">
+      <button class="btn-wa" onclick="shareWhatsApp()">💬 WhatsApp</button>
+      <button class="btn-open" onclick="openTrackMap()">🗺️ Open Map</button>
+    </div>
+  </div>
+
+  <!-- Check in -->
+  <a class="checkin-link" id="checkin-link">I'm safe — check in early ✓</a>
+  <div class="hint-text">Hold SOS button 3s for emergency alert</div>
+</div>
+
+<!-- SOS Confirm -->
+<div class="overlay" id="sos-overlay">
+  <div class="overlay-sheet">
+    <div class="sheet-icon">🚨</div>
+    <div class="sheet-title">Send SOS Alert?</div>
+    <div class="sheet-desc">This will alert your SOS contacts and nearest police with your last known location.</div>
+    <button class="btn-danger" id="btn-confirm-sos">🚨 Yes — Send SOS Now</button>
+    <button class="btn-ghost" id="btn-cancel-sos">No, I'm fine — Cancel</button>
+  </div>
+</div>
+
+<!-- Check-in Confirm -->
+<div class="overlay" id="checkin-overlay">
+  <div class="overlay-sheet">
+    <div class="sheet-icon">✅</div>
+    <div class="sheet-title">You're Safe?</div>
+    <div class="sheet-desc">Checking in will notify your contacts you arrived safely and end the journey.</div>
+    <button class="btn-primary" id="btn-confirm-checkin">Yes, I'm safe!</button>
+    <button class="btn-ghost" id="btn-cancel-checkin">Continue Journey</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/journey-active.js"></script>
+</body>
+</html>
